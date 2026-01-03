@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculateur Surebets 2 Cotes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      text-align: center;
+    }
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    input, button {
+      width: 90%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+    button {
+      background: #0088cc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: left;
+    }
+    .gain {
+      color: green;
+    }
+    .perte {
+      color: red;
+    }
+    .gainNet {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Calculateur Surebets 2 Cotes</h2>
+
+  <input type="number" step="0.01" id="montant" placeholder="Montant total">
+  <input type="number" step="0.01" id="cote1" placeholder="Cote 1">
+  <input type="number" step="0.01" id="cote2" placeholder="Cote 2">
+
+  <button onclick="calculer()">Calculer</button>
+
+  <div class="result" id="resultat"></div>
+  <div id="gainNetDiv" class="gainNet"></div>
+</div>
+
+<script>
+function calculer() {
+  let montant = parseFloat(document.getElementById("montant").value);
+  let cote1 = parseFloat(document.getElementById("cote1").value);
+  let cote2 = parseFloat(document.getElementById("cote2").value);
+
+  if (!montant || !cote1 || !cote2) {
+    document.getElementById("resultat").innerHTML = "Veuillez remplir tous les champs.";
+    document.getElementById("gainNetDiv").innerHTML = "";
+    return;
+  }
+
+  // Calcul du total inversé
+  let totalInverse = (1/cote1) + (1/cote2);
+
+  // Montants à miser pour équilibrer
+  let mise1 = montant / (cote1 * totalInverse);
+  let mise2 = montant / (cote2 * totalInverse);
+
+  // Gains pour chaque cote
+  let gain1 = mise1 * cote1 - montant;
+  let gain2 = mise2 * cote2 - montant;
+
+  // Pourcentage de profit ou perte
+  let pctGain1 = (gain1 / montant) * 100;
+  let pctGain2 = (gain2 / montant) * 100;
+
+  // Affichage calculs intermédiaires
+  document.getElementById("resultat").innerHTML = `
+    Montant total : ${montant.toFixed(2)}<br>
+    Cote 1 : ${cote1}<br>
+    Cote 2 : ${cote2}<br>
+    Montant à miser :<br>
+      - Cote 1 : ${mise1.toFixed(2)}<br>
+      - Cote 2 : ${mise2.toFixed(2)}<br>
+    Pourcentage de profit/perte : ${pctGain1.toFixed(2)} % / ${pctGain2.toFixed(2)} %
+  `;
+
+  // Calcul du gain net (ce que tu gagnes de plus)
+  let gainNet = Math.min(gain1, gain2); // le gain minimum pour être sûr d’équilibrer
+  let couleur = gainNet >= 0 ? "gain" : "perte";
+
+  // Affichage du gain net en bas
+  document.getElementById("gainNetDiv").innerHTML = `<span class="${couleur}">Gain : ${gainNet.toFixed(2)}</span>`;
+}
+</script>
+
+</body>
+</html>
